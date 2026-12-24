@@ -74,15 +74,16 @@ export function draw(hours, { dark, phone }) {
     ? { ink: '#f0f6fc', soft: '#9198a1', accent: '#fc741e' }
     : { ink: '#1a1a1a', soft: '#59636e', accent: '#fc741e' }
   const unit = Math.max(1, Math.ceil(Math.max(...hours) / 14))
-  const W = phone ? 412 : 840
-  const pitch = phone ? 17 : 35
-  const gap = phone ? 12 : 14
-  const dot = phone ? 8.4 : 10
-  const left = phone ? 10.5 : 17.5
-  const top = phone ? 112 : 84
+  const W = phone ? 360 : 840
+  const pitch = phone ? 15 : 35
+  const gap = phone ? 10 : 12
+  const dot = phone ? 7 : 8
+  const edge = phone ? 1 : 5
+  const left = edge + dot / 2
+  const top = 60
   const rows = Math.max(...hours.map(h => Math.ceil(h / unit)))
   const base = top + rows * gap
-  const H = base + 40
+  const H = base + 32
   const groups = new Map()
   hours.forEach((n, h) => {
     for (let i = 0; i < Math.ceil(n / unit); i++) {
@@ -93,17 +94,16 @@ export function draw(hours, { dark, phone }) {
       groups.set(key, (groups.get(key) ?? '') + `M${round(x)} ${round(y)}h0`)
     }
   })
-  const speed = phone ? 0.075 : 0.036
+  const speed = phone ? 0.09 : 0.036
   const bars = [...groups]
     .map(([key, d]) => `<path class="${key[0]}" style="animation-delay:${round(key.slice(1) * speed - 6)}s" d="${d}"/>`)
     .join('')
   const legend = `Each dot is ${unit === 1 ? 'one commit' : `up to ${unit} commits`}`
-  const title = { font: 'title', size: phone ? 27 : 28, color: c.ink, spacing: -0.4 }
-  const small = { font: 'body', size: phone ? 19 : 18, color: c.soft }
-  const head = phone
-    ? text(2, 28, `${night} of my ${total} public`, title) + text(2, 60, 'commits came after midnight', title) + text(2, 90, legend, small)
-    : text(2, 30, `${night} of my ${total} public commits came after midnight`, title) + text(2, 58, legend, small)
-  const axis = ['12 am', '6 am', 'noon', '6 pm'].map((label, i) => text(left - 7 + i * 6 * pitch, base + 28, label, small)).join('')
+  const small = { font: 'body', size: 12, color: c.soft }
+  const head =
+    text(edge, 18, `${night} of my ${total} public commits came after midnight`, { font: 'title', size: phone ? 14 : 16, color: c.ink }) +
+    text(edge, 38, legend, small)
+  const axis = ['12 am', '6 am', 'noon', '6 pm'].map((label, i) => text(edge + i * 6 * pitch, base + 20, label, small)).join('')
   const label = `${night} of ${total} public commits landed between midnight and 6 am.`
   const pulse = (name, color) =>
     `@keyframes ${name}{0%{stroke-width:${dot}}4%{stroke-width:${round(dot * 1.38)};stroke:${c.accent}}11%{stroke-width:${round(dot * 0.7)}}20%,100%{stroke-width:${dot};stroke:${color}}}.${name}{stroke:${color};animation:${name} 6s infinite}`
